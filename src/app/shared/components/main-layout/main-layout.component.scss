@@ -1,0 +1,40 @@
+.mat-sidenav-container {
+  height: 100vh;
+}
+
+.mat-sidenav {
+  border-right: none;
+}
+
+.mat-sidenav-content {
+  background-color: #f9fafb;
+}
+
+// Custom scrollbar for main content
+main::-webkit-scrollbar {
+  width: 6px;
+}
+
+main::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+main::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+main::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+// Override Material Design form field styles
+.mat-form-field {
+  .mat-form-field-wrapper {
+    padding-bottom: 0;
+  }
+
+  .mat-form-field-infix {
+    padding: 0.5rem 0;
+  }
+}

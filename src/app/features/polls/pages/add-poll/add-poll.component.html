@@ -1,0 +1,368 @@
+<div
+  class="relative flex size-full min-h-screen flex-col bg-[#f8fcfa] group/design-root overflow-x-hidden"
+  style="font-family: Inter, 'Noto Sans', sans-serif"
+>
+  <div class="layout-container flex h-full grow flex-col">
+    <form [formGroup]="pollForm" (ngSubmit)="onSubmit()">
+      <div class="px-40 flex flex-1 justify-center py-5">
+        <div
+          class="layout-content-container flex flex-col max-w-[960px] flex-1"
+        >
+          <!-- Header Section -->
+          <div class="flex flex-wrap justify-between gap-3 p-4">
+            <div class="flex min-w-72 flex-col gap-3">
+              <p
+                class="text-[#0c1c17] tracking-light text-[32px] font-bold leading-tight"
+              >
+                Create New Poll
+              </p>
+              <p class="text-[#46a080] text-sm font-normal leading-normal">
+                Design your poll with a title, description, and questions.
+              </p>
+            </div>
+          </div>
+
+          <!-- Poll Details Section -->
+          <div class="space-y-4 px-4">
+            <!-- Poll Title -->
+            <div class="flex max-w-[480px] flex-wrap items-end gap-4">
+              <label class="flex flex-col min-w-40 flex-1">
+                <p
+                  class="text-[#0c1c17] text-base font-medium leading-normal pb-2"
+                >
+                  Poll Title *
+                </p>
+                <input
+                  placeholder="Enter poll title"
+                  class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#0c1c17] focus:outline-0 focus:ring-0 border border-[#cde9df] bg-[#f8fcfa] focus:border-[#019863] h-14 placeholder:text-[#46a080] p-[15px] text-base font-normal leading-normal"
+                  formControlName="title"
+                />
+                <div class="min-h-[20px] mt-1">
+                  <p
+                    *ngIf="pollForm.get('title')?.errors?.['required'] && (pollForm.get('title')?.touched || formSubmitted)"
+                    class="text-red-500 text-sm animate-slide-in"
+                  >
+                    * Poll title is required
+                  </p>
+                  <p
+                    *ngIf="pollForm.get('title')?.errors?.['minlength'] && (pollForm.get('title')?.touched || formSubmitted)"
+                    class="text-red-500 text-sm animate-slide-in"
+                  >
+                    * Poll title must be at least 3 characters
+                  </p>
+                  <p
+                    *ngIf="pollForm.get('title')?.errors?.['maxlength'] && (pollForm.get('title')?.touched || formSubmitted)"
+                    class="text-red-500 text-sm animate-slide-in"
+                  >
+                    * Poll title cannot exceed 100 characters
+                  </p>
+                </div>
+              </label>
+            </div>
+
+            <!-- Poll Description -->
+            <div class="flex max-w-[480px] flex-wrap items-end gap-4">
+              <label class="flex flex-col min-w-40 flex-1">
+                <p
+                  class="text-[#0c1c17] text-base font-medium leading-normal pb-2"
+                >
+                  Poll Description *
+                </p>
+                <textarea
+                  placeholder="Enter poll description"
+                  class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#0c1c17] focus:outline-0 focus:ring-0 border border-[#cde9df] bg-[#f8fcfa] focus:border-[#019863] min-h-36 placeholder:text-[#46a080] p-[15px] text-base font-normal leading-normal"
+                  formControlName="summary"
+                ></textarea>
+                <div class="min-h-[20px] mt-1">
+                  <p
+                    *ngIf="pollForm.get('summary')?.errors?.['required'] && (pollForm.get('summary')?.touched || formSubmitted)"
+                    class="text-red-500 text-sm animate-slide-in"
+                  >
+                    * Poll description is required
+                  </p>
+                </div>
+              </label>
+            </div>
+
+            <!-- Poll Dates -->
+            <div class="flex max-w-[480px] gap-4">
+              <label class="flex flex-col min-w-40 flex-1">
+                <p
+                  class="text-[#0c1c17] text-base font-medium leading-normal pb-2"
+                >
+                  Start Date *
+                </p>
+                <input
+                  type="date"
+                  class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#0c1c17] focus:outline-0 focus:ring-0 border border-[#cde9df] bg-[#f8fcfa] focus:border-[#019863] h-14 placeholder:text-[#46a080] p-[15px] text-base font-normal leading-normal"
+                  formControlName="startsAt"
+                />
+                <div class="min-h-[20px] mt-1">
+                  <p
+                    *ngIf="pollForm.get('startsAt')?.errors?.['required'] && (pollForm.get('startsAt')?.touched || formSubmitted)"
+                    class="text-red-500 text-sm animate-slide-in"
+                  >
+                    * Start date is required
+                  </p>
+                  <p
+                    *ngIf="pollForm.errors?.['invalidStartDate'] && (pollForm.get('startsAt')?.touched || formSubmitted)"
+                    class="text-red-500 text-sm animate-slide-in"
+                  >
+                    * Start date cannot be in the past
+                  </p>
+                </div>
+              </label>
+
+              <label class="flex flex-col min-w-40 flex-1">
+                <p
+                  class="text-[#0c1c17] text-base font-medium leading-normal pb-2"
+                >
+                  End Date *
+                </p>
+                <input
+                  type="date"
+                  class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#0c1c17] focus:outline-0 focus:ring-0 border border-[#cde9df] bg-[#f8fcfa] focus:border-[#019863] h-14 placeholder:text-[#46a080] p-[15px] text-base font-normal leading-normal"
+                  formControlName="endsAt"
+                />
+                <div class="min-h-[20px] mt-1">
+                  <p
+                    *ngIf="pollForm.get('endsAt')?.errors?.['required'] && (pollForm.get('endsAt')?.touched || formSubmitted)"
+                    class="text-red-500 text-sm animate-slide-in"
+                  >
+                    * End date is required
+                  </p>
+                  <p
+                    *ngIf="pollForm.errors?.['invalidDateRange'] && (pollForm.get('endsAt')?.touched || formSubmitted)"
+                    class="text-red-500 text-sm animate-slide-in"
+                  >
+                    * End date must be after start date
+                  </p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Questions Section -->
+          <div class="px-4 py-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2
+                class="text-[#0c1c17] text-[22px] font-bold leading-tight tracking-[-0.015em]"
+              >
+                Questions
+              </h2>
+              <button
+                type="button"
+                (click)="startAddingQuestion()"
+                class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-[#019863] text-[#f8fcfa] text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#017a4f] transition-colors"
+              >
+                <span class="truncate">Add Question</span>
+              </button>
+            </div>
+
+            <!-- Add Question Form -->
+            <div
+              *ngIf="isAddingQuestion"
+              class="mb-6 p-4 border border-[#cde9df] rounded-xl bg-[#f8fcfa] question-form-container"
+            >
+              <form
+                [formGroup]="questionForm"
+                (ngSubmit)="addQuestion()"
+                class="space-y-4"
+              >
+                <!-- Question Input -->
+                <div class="flex max-w-[480px] flex-wrap items-end gap-4">
+                  <label class="flex flex-col min-w-40 flex-1">
+                    <p
+                      class="text-[#0c1c17] text-base font-medium leading-normal pb-2"
+                    >
+                      Question *
+                    </p>
+                    <input
+                      placeholder="Enter question"
+                      class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#0c1c17] focus:outline-0 focus:ring-0 border border-[#cde9df] bg-[#f8fcfa] focus:border-[#019863] h-14 placeholder:text-[#46a080] p-[15px] text-base font-normal leading-normal"
+                      formControlName="content"
+                    />
+                    <div class="min-h-[20px] mt-1">
+                      <p
+                        *ngIf="questionForm.get('content')?.errors?.['required'] && (questionForm.get('content')?.touched || formSubmitted)"
+                        class="text-red-500 text-sm animate-slide-in"
+                      >
+                        * Question is required
+                      </p>
+                    </div>
+                  </label>
+                </div>
+
+                <!-- Add Answer Section -->
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <p
+                      class="text-[#0c1c17] text-base font-medium leading-normal"
+                    >
+                      Answers *
+                    </p>
+                    <p class="text-[#46a080] text-sm">
+                      {{ currentAnswers.length }}/∞ (minimum 2 required)
+                    </p>
+                  </div>
+
+                  <!-- Add Answer Form -->
+                  <form
+                    [formGroup]="answerForm"
+                    (ngSubmit)="addAnswer()"
+                    class="flex gap-3"
+                  >
+                    <input
+                      placeholder="Enter answer"
+                      class="form-input flex-1 resize-none overflow-hidden rounded-xl text-[#0c1c17] focus:outline-0 focus:ring-0 border border-[#cde9df] bg-[#f8fcfa] focus:border-[#019863] h-10 placeholder:text-[#46a080] p-[15px] text-sm font-normal leading-normal"
+                      formControlName="content"
+                    />
+                    <button
+                      type="submit"
+                      class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-[#019863] text-[#f8fcfa] text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#017a4f] transition-colors"
+                    >
+                      <span class="truncate">Add</span>
+                    </button>
+                  </form>
+
+                  <!-- Current Answers Display -->
+                  <div *ngIf="currentAnswers.length > 0" class="space-y-2">
+                    <div
+                      *ngFor="let answer of currentAnswers; let i = index"
+                      class="flex items-center justify-between p-3 bg-[#e6f4ef] rounded-lg answer-item"
+                    >
+                      <span class="text-[#0c1c17] text-sm">{{ answer }}</span>
+                      <button
+                        type="button"
+                        (click)="removeAnswer(i)"
+                        class="text-red-500 hover:text-red-700 text-sm font-medium"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Answer Validation Error -->
+                  <div
+                    *ngIf="currentAnswers.length < 2 && formSubmitted"
+                    class="min-h-[20px]"
+                  >
+                    <p class="text-red-500 text-sm animate-slide-in">
+                      * At least 2 answers are required
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Question Action Buttons -->
+                <div class="flex gap-3 pt-2">
+                  <button
+                    type="button"
+                    (click)="cancelAddingQuestion()"
+                    class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-[#e6f4ef] text-[#0c1c17] text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#d1e8e0] transition-colors"
+                  >
+                    <span class="truncate">Cancel</span>
+                  </button>
+                  <button
+                    type="submit"
+                    [disabled]="
+                      questionForm.invalid || currentAnswers.length < 2
+                    "
+                    class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-[#019863] text-[#f8fcfa] text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#017a4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span class="truncate">Save Question</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Questions List -->
+            <div
+              *ngIf="questions.length > 0"
+              class="flex overflow-hidden rounded-xl border border-[#cde9df] bg-[#f8fcfa]"
+            >
+              <table class="flex-1">
+                <thead>
+                  <tr class="bg-[#f8fcfa]">
+                    <th
+                      class="px-4 py-3 text-left text-[#0c1c17] w-[400px] text-sm font-medium leading-normal"
+                    >
+                      Question
+                    </th>
+                    <th
+                      class="px-4 py-3 text-left text-[#0c1c17] w-32 text-sm font-medium leading-normal"
+                    >
+                      Answers
+                    </th>
+                    <th
+                      class="px-4 py-3 text-left text-[#0c1c17] w-20 text-sm font-medium leading-normal"
+                    >
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    *ngFor="let question of questions; let i = index"
+                    class="border-t border-t-[#cde9df]"
+                  >
+                    <td
+                      class="h-[72px] px-4 py-2 w-[400px] text-[#0c1c17] text-sm font-normal leading-normal"
+                    >
+                      {{ question.content }}
+                    </td>
+                    <td
+                      class="h-[72px] px-4 py-2 w-32 text-[#46a080] text-sm font-normal leading-normal"
+                    >
+                      {{ question.answers.length }} answers
+                    </td>
+                    <td
+                      class="h-[72px] px-4 py-2 w-20 text-[#46a080] text-sm font-bold leading-normal tracking-[0.015em]"
+                    >
+                      <button
+                        type="button"
+                        (click)="removeQuestion(i)"
+                        class="text-red-500 hover:text-red-700"
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- No Questions Message -->
+            <div
+              *ngIf="questions.length === 0 && !isAddingQuestion"
+              class="text-center py-8"
+            >
+              <p class="text-[#46a080] text-sm">
+                No questions added yet. Click "Add Question" to get started.
+              </p>
+            </div>
+          </div>
+
+          <!-- Form Action Buttons -->
+          <div class="flex justify-stretch px-4 pb-6">
+            <div class="flex flex-1 gap-3 flex-wrap justify-end">
+              <button
+                type="button"
+                (click)="router.navigate(['/polls'])"
+                class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-[#e6f4ef] text-[#0c1c17] text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#d1e8e0] transition-colors"
+              >
+                <span class="truncate">Cancel</span>
+              </button>
+              <button
+                type="submit"
+                [disabled]="pollForm.invalid || questions.length === 0"
+                class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-[#019863] text-[#f8fcfa] text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#017a4f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span class="truncate">Save Poll</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

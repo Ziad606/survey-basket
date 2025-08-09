@@ -1,0 +1,209 @@
+<div
+  class="relative flex size-full min-h-screen flex-col bg-[#f8fcfa] group/design-root overflow-x-hidden"
+  style="font-family: Inter, 'Noto Sans', sans-serif"
+>
+  <div class="layout-container flex h-full grow flex-col">
+    <div class="px-40 flex flex-1 justify-center py-5">
+      <div class="layout-content-container flex flex-col max-w-[1200px] flex-1">
+        <!-- Header Section -->
+        <div class="flex flex-wrap justify-between gap-3 p-4">
+          <div class="flex min-w-72 flex-col gap-3">
+            <p
+              class="text-[#0c1c17] tracking-light text-[32px] font-bold leading-tight"
+            >
+              Available Polls
+            </p>
+            <p class="text-[#46a080] text-sm font-normal leading-normal">
+              Browse and participate in surveys created by your team.
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="router.navigate(['/add-poll'])"
+            class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-[#019863] text-[#f8fcfa] text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#017a4f] transition-colors"
+          >
+            <span class="truncate">Create Poll</span>
+          </button>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="!polls" class="flex justify-center items-center py-20">
+          <div class="flex flex-col items-center gap-4">
+            <div
+              class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#019863]"
+            ></div>
+            <p class="text-[#46a080] text-sm">Loading polls...</p>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div
+          *ngIf="polls && polls.length === 0"
+          class="flex justify-center items-center py-20"
+        >
+          <div class="flex flex-col items-center gap-4 text-center">
+            <div
+              class="w-16 h-16 bg-[#e6f4ef] rounded-full flex items-center justify-center"
+            >
+              <svg
+                class="w-8 h-8 text-[#46a080]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                ></path>
+              </svg>
+            </div>
+            <div>
+              <p class="text-[#0c1c17] text-lg font-semibold">
+                No polls available
+              </p>
+              <p class="text-[#46a080] text-sm mt-1">
+                Create the first poll to get started
+              </p>
+            </div>
+            <button
+              type="button"
+              (click)="router.navigate(['/add-poll'])"
+              class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-[#019863] text-[#f8fcfa] text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#017a4f] transition-colors"
+            >
+              <span class="truncate">Create Poll</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Polls Grid -->
+        <div *ngIf="polls && polls.length > 0" class="px-4 py-6">
+          <div class="grid grid-cols-1 gap-6">
+            <div
+              *ngFor="let poll of polls"
+              class="group cursor-pointer"
+              (click)="goToPoll(poll.id)"
+            >
+              <!-- Poll Card -->
+              <div
+                class="relative overflow-hidden rounded-xl border border-[#cde9df] bg-[#f8fcfa] hover:border-[#019863] hover:shadow-lg transition-all duration-300 h-full"
+              >
+                <!-- Status Badge -->
+                <div class="absolute top-4 right-4">
+                  <span
+                    *ngIf="
+                      poll.isPublished &&
+                      poll.endsAt > today.toISOString().split('T')[0]
+                    "
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800"
+                  >
+                    <span class="w-2 h-2 bg-green-400 rounded-full mr-1"></span>
+                    Active
+                  </span>
+                  <span
+                    *ngIf="
+                      !poll.isPublished ||
+                      poll.endsAt < today.toISOString().split('T')[0]
+                    "
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
+                  >
+                    <span class="w-2 h-2 bg-gray-400 rounded-full mr-1"></span>
+                    Draft
+                  </span>
+                </div>
+
+                <!-- Card Content -->
+                <div class="p-6">
+                  <!-- Title -->
+                  <h3
+                    class="text-[#0c1c17] text-lg font-bold leading-tight mb-3 line-clamp-2 group-hover:text-[#019863] transition-colors"
+                  >
+                    {{ poll.title }}
+                  </h3>
+
+                  <!-- Description -->
+                  <p
+                    class="text-[#46a080] text-sm leading-relaxed mb-4 line-clamp-3"
+                  >
+                    {{ poll.summary }}
+                  </p>
+
+                  <!-- Date Range -->
+                  <div class="space-y-2 mb-4">
+                    <div class="flex items-center text-xs text-[#46a080]">
+                      <svg
+                        class="w-4 h-4 mr-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        ></path>
+                      </svg>
+                      <span class="font-medium">Start:</span>
+                      <span class="ml-1">{{
+                        poll.startsAt | date : "MMM dd, yyyy"
+                      }}</span>
+                    </div>
+                    <div class="flex items-center text-xs text-[#46a080]">
+                      <svg
+                        class="w-4 h-4 mr-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        ></path>
+                      </svg>
+                      <span class="font-medium">End:</span>
+                      <span class="ml-1">{{
+                        poll.endsAt | date : "MMM dd, yyyy"
+                      }}</span>
+                    </div>
+                  </div>
+
+                  <!-- Action Button -->
+                  <div class="flex justify-end">
+                    <button
+                      type="button"
+                      class="flex items-center justify-center px-4 py-2 text-sm font-medium text-[#019863] bg-[#e6f4ef] rounded-lg hover:bg-[#d1e8e0] transition-colors group-hover:bg-[#019863] group-hover:text-[#f8fcfa]"
+                    >
+                      <span>View Poll</span>
+                      <svg
+                        class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 5l7 7-7 7"
+                        ></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Hover Overlay -->
+                <div
+                  class="absolute inset-0 bg-[#019863] opacity-0 group-hover:opacity-5 transition-opacity duration-300"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

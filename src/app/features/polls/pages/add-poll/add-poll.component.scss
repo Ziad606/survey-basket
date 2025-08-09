@@ -1,0 +1,87 @@
+.form-input:focus {
+  border-color: #019863 !important;
+  box-shadow: 0 0 0 2px rgba(1, 152, 99, 0.1);
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Hover effects for buttons
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+  transition: all 0.2s ease;
+}
+
+// Smooth transitions for form elements
+.form-input,
+button {
+  transition: all 0.2s ease;
+}
+
+// Answer item hover effect
+.answer-item {
+  transition: all 0.2s ease;
+}
+
+.answer-item:hover {
+  background-color: #d1e8e0;
+}
+
+// Question form container animation
+.question-form-container {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Table row hover effect
+tbody tr:hover {
+  background-color: #f0f9f6;
+  transition: background-color 0.2s ease;
+}
+
+// Disabled button styles
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+// Focus styles for accessibility
+button:focus,
+input:focus,
+textarea:focus {
+  outline: 2px solid #019863;
+  outline-offset: 2px;
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .layout-content-container {
+    padding: 0 1rem;
+  }
+
+  .flex.max-w-\[480px\] {
+    max-width: 100%;
+  }
+}
