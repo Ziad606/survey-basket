@@ -3,7 +3,7 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { GetPollResponse } from '@features/polls/interfaces/get-poll-response';
 import { PollService } from '@features/polls/services/poll.service';
-import { Subscription, takeUntil } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-polls-list',
@@ -21,22 +21,19 @@ export class PollsListComponent implements OnInit, OnDestroy {
   constructor(private pollService: PollService) {}
 
   ngOnInit(): void {
-    this.subscription = this.pollService
-      .getPolls()
-      .pipe()
-      .subscribe({
-        next: (response) => {
-          if (response.isSuccess) {
-            this.polls = response.value;
-            console.log(this.polls);
-          } else {
-            console.log('Error fetching polls', response.error);
-          }
-        },
-        error: (error) => {
-          console.log(error);
-        },
-      });
+    this.subscription = this.pollService.getPolls().subscribe({
+      next: (response) => {
+        if (response.isSuccess) {
+          this.polls = response.value;
+          console.log(this.polls);
+        } else {
+          console.log('Error fetching polls', response.error);
+        }
+      },
+      error: (error) => {
+        console.log(error);
+      },
+    });
   }
 
   goToPoll(pollId: number) {

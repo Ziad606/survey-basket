@@ -266,7 +266,7 @@
                   </div>
 
                   <div
-                    *ngFor="let answer of results[questionIndex]?.answers"
+                    *ngFor="let answer of getAllAnswersWithVotes(questionIndex)"
                     class="space-y-2"
                   >
                     <div class="flex items-center justify-between">
@@ -281,13 +281,15 @@
                       <div
                         class="bg-[#019863] h-2 rounded-full transition-all duration-500"
                         [style.width.%]="
-                          getVotePercentage(answer, questionIndex)
+                          getVotePercentageForAnswer(answer, questionIndex)
                         "
                       ></div>
                     </div>
                     <div class="text-right">
                       <span class="text-[#46a080] text-xs"
-                        >{{ getVotePercentage(answer, questionIndex) }}%</span
+                        >{{
+                          getVotePercentageForAnswer(answer, questionIndex)
+                        }}%</span
                       >
                     </div>
                   </div>

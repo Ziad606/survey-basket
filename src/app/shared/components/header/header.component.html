@@ -3,7 +3,10 @@
 >
   <div class="flex items-center justify-between w-full">
     <!-- Logo and Brand -->
-    <div class="flex items-center gap-4 text-[#0c1c17]">
+    <div
+      class="flex items-center gap-4 text-[#0c1c17] cursor-pointer"
+      (click)="onLogoClick()"
+    >
       <div class="size-4">
         <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
           <g clip-path="url(#clip0_6_543)">
@@ -33,7 +36,7 @@
     </div>
 
     <!-- Right side content -->
-    <div class="flex flex-1 justify-end gap-8">
+    <div class="flex flex-1 justify-center gap-8">
       <!-- Navigation Links -->
       <nav class="flex items-center gap-9">
         <a
@@ -41,32 +44,11 @@
           [routerLink]="item.route"
           routerLinkActive="text-blue-600 font-semibold"
           mat-button
-          class="!text-[#0c1c17] !text-sm !font-medium !leading-normal !normal-case !p-0 !min-w-0 hover:!text-blue-600 transition-colors"
+          class="!text-[#0c1c17] !text-sm !font-medium !leading-normal !normal-case !p-0 !min-w-0 hover:!text-[#019863] transition-colors"
         >
           {{ item.label }}
         </a>
       </nav>
-
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-2">
-        <!-- Notification Button -->
-        <button
-          mat-icon-button
-          (click)="onNotificationClick()"
-          class="!bg-[#e6f4ef] !text-[#0c1c17] !w-10 !h-10 hover:!bg-[#d4ede0] transition-colors"
-        >
-          <mat-icon class="!w-5 !h-5 !text-base">notifications</mat-icon>
-        </button>
-
-        <!-- Profile Avatar -->
-        <button
-          mat-button
-          (click)="onProfileClick()"
-          class="!p-0 !min-w-0 !w-10 !h-10 !rounded-full overflow-hidden"
-        >
-          <mat-icon></mat-icon>
-        </button>
-      </div>
     </div>
   </div>
 </mat-toolbar>

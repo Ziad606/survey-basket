@@ -14,13 +14,6 @@ export const routes: Routes = [
       ),
     children: [
       {
-        path: 'home',
-        loadComponent: () =>
-          import('./features/home/pages/home/home.component').then(
-            (m) => m.HomeComponent
-          ),
-      },
-      {
         path: 'poll-list',
         loadComponent: () =>
           import('./features/polls/pages/polls-list/polls-list.component').then(

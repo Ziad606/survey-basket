@@ -2,13 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GetPollResponse } from '@features/polls/interfaces/get-poll-response';
-import { GetQuestionResponse } from '@features/polls/interfaces/get-question-response';
 import { GetResultsResponse } from '@features/polls/interfaces/get-results-response';
 import { ResultAnswer } from '@features/polls/interfaces/result-answer';
 import { AddVoteRequest } from '@features/polls/interfaces/add-vote-request';
 import { PollService } from '@features/polls/services/poll.service';
-import { Subscription, forkJoin, of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { Subscription, forkJoin } from 'rxjs';
 import { Question } from '@features/polls/interfaces/question';
 
 @Component({
@@ -20,7 +18,7 @@ import { Question } from '@features/polls/interfaces/question';
 })
 export class PollDetailsComponent implements OnInit, OnDestroy {
   private pollService = inject(PollService);
-  private subscription: Subscription = Subscription.EMPTY;
+  private subscriptions: Subscription[] = [];
   route = inject(ActivatedRoute);
   router = inject(Router);
 
@@ -48,37 +46,35 @@ export class PollDetailsComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = undefined;
 
-    // Load only poll information and questions initially
     const pollObservable = this.pollService.getPoll(pollId);
 
     const questionsObservable = this.pollService.getQuestions(pollId);
 
-    this.subscription = forkJoin([
-      pollObservable,
-      questionsObservable,
-    ]).subscribe({
-      next: ([pollResult, questionsResult]) => {
-        this.loading = false;
+    this.subscriptions.push(
+      forkJoin([pollObservable, questionsObservable]).subscribe({
+        next: ([pollResult, questionsResult]) => {
+          this.loading = false;
 
-        if (pollResult.isSuccess && pollResult.value) {
-          this.poll = pollResult.value;
-          this.checkPollExpiration();
-        }
+          if (pollResult.isSuccess && pollResult.value) {
+            this.poll = pollResult.value;
+            this.checkPollExpiration();
+          }
 
-        if (questionsResult.isSuccess && questionsResult.value) {
-          this.questions = questionsResult.value.items;
-        }
+          if (questionsResult.isSuccess && questionsResult.value) {
+            this.questions = questionsResult.value.items;
+          }
 
-        if (!pollResult.isSuccess || !questionsResult.isSuccess) {
+          if (!pollResult.isSuccess || !questionsResult.isSuccess) {
+            this.error = 'Failed to load poll details';
+          }
+        },
+        error: (error) => {
+          this.loading = false;
           this.error = 'Failed to load poll details';
-        }
-      },
-      error: (error) => {
-        this.loading = false;
-        this.error = 'Failed to load poll details';
-        console.log('Error loading poll details', error);
-      },
-    });
+          console.log('Error loading poll details', error);
+        },
+      })
+    );
   }
 
   loadResults() {
@@ -87,21 +83,23 @@ export class PollDetailsComponent implements OnInit, OnDestroy {
     this.loadingResults = true;
     const pollId = Number(this.route.snapshot.paramMap.get('pollId'));
 
-    this.subscription = this.pollService.getResults(pollId).subscribe({
-      next: (response) => {
-        this.loadingResults = false;
-        if (response.isSuccess) {
-          this.results = response.value;
-          this.showResults = true;
-        } else {
-          console.log('Error fetching results', response.error);
-        }
-      },
-      error: (error) => {
-        this.loadingResults = false;
-        console.log('Error fetching results', error);
-      },
-    });
+    this.subscriptions.push(
+      this.pollService.getResults(pollId).subscribe({
+        next: (response) => {
+          this.loadingResults = false;
+          if (response.isSuccess) {
+            this.results = response.value;
+            this.showResults = true;
+          } else {
+            console.log('Error fetching results', response.error);
+          }
+        },
+        error: (error) => {
+          this.loadingResults = false;
+          console.log('Error fetching results', error);
+        },
+      })
+    );
   }
 
   checkPollExpiration() {
@@ -145,34 +143,25 @@ export class PollDetailsComponent implements OnInit, OnDestroy {
       ),
     };
 
-    this.subscription = this.pollService.addVote(pollId, votes).subscribe({
-      next: (response) => {
-        this.isVoting = false;
-        if (response.isSuccess) {
+    this.subscriptions.push(
+      this.pollService.addVote(pollId, votes).subscribe({
+        next: (response) => {
+          this.isVoting = false;
+          if (response.isSuccess) {
+          } else {
+            console.log('Error submitting vote', response.error);
+          }
+        },
+        error: (error) => {
+          this.isVoting = false;
+          console.log('Error submitting vote', error);
+        },
+        complete: () => {
           this.voteSubmitted = true;
-          // Load results after voting
           this.loadResults();
-        } else {
-          console.log('Error submitting vote', response.error);
-        }
-      },
-      error: (error) => {
-        this.isVoting = false;
-        console.log('Error submitting vote', error);
-      },
-    });
-  }
-
-  getVotePercentage(answer: ResultAnswer, questionIndex: number): number {
-    if (!this.results || !this.results[questionIndex]) return 0;
-
-    const totalVotes = this.results[questionIndex].answers.reduce(
-      (sum: number, a: ResultAnswer) => sum + a.numberOfVotes,
-      0
+        },
+      })
     );
-    if (totalVotes === 0) return 0;
-
-    return Math.round((answer.numberOfVotes / totalVotes) * 100);
   }
 
   getTotalVotes(questionIndex: number): number {
@@ -183,7 +172,38 @@ export class PollDetailsComponent implements OnInit, OnDestroy {
     );
   }
 
+  getAllAnswersWithVotes(
+    questionIndex: number
+  ): Array<{ answer: string; numberOfVotes: number; id?: number }> {
+    if (!this.questions[questionIndex] || !this.results[questionIndex]) {
+      return [];
+    }
+
+    const question = this.questions[questionIndex];
+    const resultAnswers = this.results[questionIndex].answers;
+
+    const voteMap = new Map<string, number>();
+    resultAnswers.forEach((resultAnswer) => {
+      voteMap.set(resultAnswer.answer, resultAnswer.numberOfVotes);
+    });
+
+    return question.answers.map((answer) => ({
+      answer: answer.content,
+      numberOfVotes: voteMap.get(answer.content) || 0,
+      id: answer.id,
+    }));
+  }
+
+  getVotePercentageForAnswer(
+    answer: { answer: string; numberOfVotes: number },
+    questionIndex: number
+  ): number {
+    const totalVotes = this.getTotalVotes(questionIndex);
+    if (totalVotes === 0) return 0;
+    return Math.round((answer.numberOfVotes / totalVotes) * 100);
+  }
+
   ngOnDestroy(): void {
-    this.subscription.unsubscribe();
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 }

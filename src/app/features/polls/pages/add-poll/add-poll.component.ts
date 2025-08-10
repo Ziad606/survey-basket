@@ -1,17 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
   ReactiveFormsModule,
   Validators,
-  FormArray,
   AbstractControl,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AddPollRequest } from '@features/polls/interfaces/add-poll-request';
 import { AddQuestionRequest } from '@features/polls/interfaces/add-question-request';
-import { Answer } from '@features/polls/interfaces/answer';
 import { PollService } from '@features/polls/services/poll.service';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
@@ -179,7 +177,6 @@ export class AddPollComponent implements OnDestroy {
       return;
     }
 
-    // Create an array of observables for all question additions
     const questionObservables = this.questions.map((question) =>
       this.pollService.addQuestion(id, question).pipe(
         map((response) => ({ success: true, response })),
@@ -190,7 +187,6 @@ export class AddPollComponent implements OnDestroy {
       )
     );
 
-    // Use forkJoin to wait for all questions to be added
     this.subscription.push(
       forkJoin(questionObservables).subscribe({
         next: (results) => {

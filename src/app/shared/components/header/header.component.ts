@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { CommonModule } from '@angular/common';
 @Component({
@@ -18,11 +18,13 @@ import { CommonModule } from '@angular/common';
   styleUrl: './header.component.scss',
 })
 export class HeaderComponent {
+  router = inject(Router);
+  onLogoClick() {
+    this.router.navigate(['/polls-list']);
+  }
   navigationItems = [
-    { label: 'Dashboard', route: '/dashboard' },
-    { label: 'Polls', route: '/polls' },
-    { label: 'Responses', route: '/responses' },
-    { label: 'Reports', route: '/reports' },
+    { label: 'Dashboard', route: '/polls-list' },
+    { label: 'Add Poll', route: '/add-poll' },
   ];
 
   onNotificationClick() {
